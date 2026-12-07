@@ -18,4 +18,4 @@ class NightscoutClockRuntimeData:
     coordinator: NightscoutClockCoordinator
 
 
-NightscoutClockConfigEntry = ConfigEntry[NightscoutClockRuntimeData]
+NightscoutClockConfigEntry = ConfigEntry

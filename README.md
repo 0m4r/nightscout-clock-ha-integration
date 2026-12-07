@@ -58,6 +58,9 @@ Automations using `switch.display` will need to use `button.display_on` or
 `button.display_off`; the firmware does not report display power state, so a
 stateful switch would be inaccurate.
 
+**Note:** The `select.text` platform has been removed in this release. Text-related
+configurations are now handled through the `select.brightness_mode_setting` entity.
+
 ## Device settings
 
 Brightness mode and level, time format, clock name, alarm enable switches,
@@ -113,6 +116,14 @@ data:
 The selected entity identifies which clock receives the entry. The timestamp
 is converted to UTC and sent to the firmware as Unix milliseconds. Do not use
 this service as a substitute for validating the reading at its source.
+
+## New API methods
+
+The following new API methods are available in this release:
+
+- **`nsclock.logout`**: End the current authenticated session.
+- **`nsclock.factory_reset`**: Restore factory settings and restart the clock configuration.
+- **`nsclock.get_timezone_choices`**: Read the bundled timezone choices available on the clock.
 
 ## Development
 

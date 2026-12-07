@@ -58,7 +58,7 @@ WRITABLE_CONFIG_OPTIONS: dict[str, tuple[type, Any]] = {
 }
 
 
-class NightscoutClockCoordinator(DataUpdateCoordinator[dict[str, Any]]):
+class NightscoutClockCoordinator(DataUpdateCoordinator):
     """Coordinate polling of the NSClock API."""
 
     def __init__(

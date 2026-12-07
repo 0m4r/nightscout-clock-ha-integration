@@ -157,6 +157,18 @@ class NightscoutClockApiClient:
         """Temporarily switch the displayed face."""
         return await self._request("POST", "/api/face", {"face": face})
 
+    async def logout(self) -> dict[str, Any]:
+        """End the current authenticated session."""
+        return await self._request("POST", "/api/auth/logout")
+
+    async def factory_reset(self) -> dict[str, Any]:
+        """Restore factory settings and restart configuration."""
+        return await self._request("POST", "/api/factory-reset")
+
+    async def get_timezone_choices(self) -> list[dict[str, str]]:
+        """Read the bundled timezone choices."""
+        return await self._request("GET", "/tzdata.json")
+
     async def get_faces(self) -> list[dict[str, str]]:
         """Get active clock faces in navigation order."""
         return await self._request("GET", "/api/faces")
