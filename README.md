@@ -58,8 +58,7 @@ Automations using `switch.display` will need to use `button.display_on` or
 `button.display_off`; the firmware does not report display power state, so a
 stateful switch would be inaccurate.
 
-**Note:** The `select.text` platform has been removed in this release. Text-related
-configurations are now handled through the `select.brightness_mode_setting` entity.
+**Note:** The `text.clock_name_setting` entity is available for setting the clock name via the `text` platform.
 
 ## Device settings
 
@@ -124,6 +123,26 @@ The following new API methods are available in this release:
 - **`nsclock.logout`**: End the current authenticated session.
 - **`nsclock.factory_reset`**: Restore factory settings and restart the clock configuration.
 - **`nsclock.get_timezone_choices`**: Read the bundled timezone choices available on the clock.
+
+### Glucose API source
+
+- **`nsclock.delete_glucose_entries`**: Delete all API-source glucose readings from the clock. The clock must currently use the API glucose source (checked via `/api/status`); otherwise the request fails with a `SourceStopped` response.
+
+### Firmware update
+
+- **`nsclock.start_firmware_update`**: Prepare the clock for a firmware upload. Stops the data source and shows UPDATE. Poll `get_firmware_update_status` until it reports `ready`, then call `upload_firmware`.
+- **`nsclock.get_firmware_update_status`**: Get the current firmware update state (`idle`, `stopping`, `ready`, `receiving`, `succeeded`, `failed`).
+- **`nsclock.upload_firmware`**: Upload and install a firmware binary. Accepted only after `start_firmware_update` reports `ready`.
+- **`nsclock.get_previous_firmware`**: Describe the firmware in the other slot (whether a rollback is available and its version).
+- **`nsclock.restore_previous_firmware`**: Restart the clock into the previous firmware version.
+
+### Medtronic CareLink
+
+- **`nsclock.carelink_signin`**: Start a CareLink sign-in; returns the Auth0 URL to open in a browser.
+- **`nsclock.carelink_callback(code, state)`**: Finish a CareLink sign-in from the sign-in helper (no web session required; uses `code` and `state` query parameters).
+- **`nsclock.carelink_code(url)`**: Finish a CareLink sign-in with the address the browser ended at.
+- **`nsclock.carelink_status`**: Read the clock's CareLink sign-in status and account information.
+- **`nsclock.carelink_signout`**: Sign the clock out of CareLink; revokes the refresh token.
 
 ## Development
 

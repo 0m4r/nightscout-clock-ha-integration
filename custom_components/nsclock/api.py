@@ -68,15 +68,25 @@ class NightscoutClockApiClient:
         method: str,
         path: str,
         json: Any | None = None,
+        data: Any | None = None,
+        extra_headers: dict[str, str] | None = None,
+        params: dict[str, str] | None = None,
         retry_auth: bool = True,
     ) -> Any:
         session = self._get_session()
         headers: dict[str, str] = {}
         self._attach_cookie(headers)
+        if extra_headers:
+            headers.update(extra_headers)
 
         try:
             response = await session.request(
-                method, self._url(path), json=json, headers=headers
+                method,
+                self._url(path),
+                json=json,
+                data=data,
+                headers=headers,
+                params=params,
             )
 
             # Capture auth cookie without logging its value.
@@ -89,8 +99,15 @@ class NightscoutClockApiClient:
                 await self.login(self._password)
                 headers = {}
                 self._attach_cookie(headers)
+                if extra_headers:
+                    headers.update(extra_headers)
                 response = await session.request(
-                    method, self._url(path), json=json, headers=headers
+                    method,
+                    self._url(path),
+                    json=json,
+                    data=data,
+                    headers=headers,
+                    params=params,
                 )
                 if "Set-Cookie" in response.headers:
                     self._cookie = response.headers["Set-Cookie"].split(";", 1)[0]
@@ -218,3 +235,64 @@ class NightscoutClockApiClient:
     ) -> dict[str, Any]:
         """Append glucose entries to the API glucose source."""
         return await self._request("POST", "/api/v1/entries", entries)
+
+    async def delete_glucose_entries(self) -> dict[str, Any]:
+        """Delete all API-source glucose readings."""
+        return await self._request("DELETE", "/api/v1/entries")
+
+    async def start_firmware_update(self) -> dict[str, Any]:
+        """Prepare the clock for a firmware upload."""
+        return await self._request("POST", "/api/update/start")
+
+    async def get_firmware_update_status(self) -> dict[str, Any]:
+        """Get the state of the firmware update."""
+        return await self._request("GET", "/api/update/status")
+
+    async def upload_firmware(self, firmware: bytes, size: int) -> dict[str, Any]:
+        """Upload and install a firmware."""
+        form = aiohttp.FormData()
+        form.add_field(
+            "firmware",
+            firmware,
+            filename="firmware.bin",
+            content_type="application/octet-stream",
+        )
+        return await self._request(
+            "POST",
+            "/api/update",
+            data=form,
+            extra_headers={"X-Update-Size": str(size)},
+        )
+
+    async def get_previous_firmware(self) -> dict[str, Any]:
+        """Describe the firmware in the other slot."""
+        return await self._request("GET", "/api/update/previous")
+
+    async def restore_previous_firmware(self) -> dict[str, Any]:
+        """Go back to the firmware in the other slot."""
+        return await self._request("POST", "/api/update/previous")
+
+    async def carelink_signin(self) -> dict[str, Any]:
+        """Start a Medtronic CareLink sign-in."""
+        return await self._request("POST", "/api/carelink/signin", {})
+
+    async def carelink_callback(self, code: str, state: str) -> str:
+        """Finish a CareLink sign-in from the sign-in helper."""
+        return await self._request(
+            "GET",
+            "/api/carelink/callback",
+            params={"code": code, "state": state},
+            retry_auth=False,
+        )
+
+    async def carelink_code(self, url: str) -> dict[str, Any]:
+        """Finish a CareLink sign-in with the address it ended at."""
+        return await self._request("POST", "/api/carelink/code", {"url": url})
+
+    async def carelink_status(self) -> dict[str, Any]:
+        """Read the clock's CareLink sign-in status."""
+        return await self._request("GET", "/api/carelink/status")
+
+    async def carelink_signout(self) -> dict[str, Any]:
+        """Sign the clock out of CareLink."""
+        return await self._request("POST", "/api/carelink/signout")

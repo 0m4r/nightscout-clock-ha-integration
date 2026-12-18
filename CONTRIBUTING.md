@@ -85,6 +85,9 @@ If the clock firmware adds a new endpoint:
 
 1. Add the method to `NightscoutClockApiClient` in `api.py` following the existing patterns:
    - Use `self._request("POST", "/new-endpoint", {...})` or `self._request("GET", "/new-endpoint")`.
+   - Use `data=<aiohttp.FormData>` and `extra_headers={...}` for multipart uploads (e.g., firmware).
+   - Use `params={...}` for query string parameters (e.g., CareLink callback).
+   - Use `retry_auth=False` for endpoints without authentication security.
    - Handle 401 → login → retry in `_request`.
    - Raise `NightscoutClockApiError` or `ConfigEntryAuthFailed` on failure.
    - Never log the response body/credentials.
@@ -117,6 +120,7 @@ nightscout-clock-ha-integration/
 │   ├── entity.py                  # Base entity class
 │   ├── coordinator.py             # Data update coordinator
 │   ├── sensor.py                  # Sensor entities (4 sensors)
+│   ├── text.py                    # Text entities (clock name)
 │   ├── binary_sensor.py           # Binary sensor entities (3 sensors)
 │   ├── switch.py                  # Switch entities (display power)
 │   ├── button.py                  # Button entities (melody, restart)

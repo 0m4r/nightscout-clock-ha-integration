@@ -38,6 +38,16 @@
 
 - Face select entity listing the active faces from `api/faces`; choosing a face temporarily switches the clock via `POST /api/face`
 - Next face / Previous face buttons for navigating the active faces
+- `text.clock_name_setting` text entity for setting the clock name
+- API client methods for the Medtronic CareLink source: `carelink_signin`, `carelink_callback`, `carelink_code`, `carelink_status`, `carelink_signout`
+- API client methods for firmware updates: `start_firmware_update`, `get_firmware_update_status`, `upload_firmware`, `get_previous_firmware`, `restore_previous_firmware`
+- API client method `delete_glucose_entries` to clear all API-source glucose readings
+- `_request` now supports `data` (multipart/form-data), `extra_headers`, and `params` for query strings
+
+### Changed
+
+- Restored `Platform.TEXT` to `PLATFORMS` so the clock name text entity is set up
+- Restored `CONFIG_SCHEMA` to `cv.config_entry_only_config_schema(DOMAIN)` so YAML setup is properly rejected with a log message
 
 ## [0.1.0-beta.2] - 2026-11-04
 
