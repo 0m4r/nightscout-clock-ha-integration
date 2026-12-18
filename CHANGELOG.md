@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.0-beta.8] - 2026-12-18
+
+<!-- Release notes generated using configuration in .github/release.yml at 5e958738ae42130f3615f50a081d1fd3f42185cb -->
+
+
+
+**Full Changelog**: https://github.com/0m4r/nightscout-clock-ha-integration/compare/v0.1.0-beta.7...v0.1.0-beta.8
+
 ## [0.1.0-beta.7] - 2026-11-19
 
 <!-- Release notes generated using configuration in .github/release.yml at 822cc5781a9f8c812a5e37224278cf77774bc1c5 -->
